@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quiz Basis Data</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background: #f5f5f5;
+    }
+    .quiz-container {
+      max-width: 800px;
+      margin: auto;
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    }
+    h1 {
+      text-align: center;
+    }
+    .question {
+      margin-bottom: 20px;
+      padding: 10px;
+      background: #fafafa;
+      border-radius: 8px;
+    }
+    button {
+      padding: 10px 15px;
+      font-size: 16px;
+      border: none;
+      background: #0077ff;
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      margin-top: 20px;
+    }
+    button:hover {
+      background: #005fcc;
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 20px;
+      font-weight: bold;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz Basis Data</h1>
+
+    <div id="quiz"></div>
+    <div id="navigation" style="margin-top:20px;"></div>
+
+    <button onclick="submitQuiz()">Kumpulkan Jawaban</button>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const questions = [
+  { q: "Fungsi utama DBMS adalah…", options: ["Mengelola data secara terpusat dan konsisten", "Membuat aplikasi web", "Menjalankan sistem operasi", "Menata jaringan komputer"], answer: 0, explain: "DBMS digunakan untuk mengelola data secara terpusat, aman, dan konsisten." },
+  { q: "Relasi 1–M berarti…", options: ["Satu entitas berhubungan satu entitas saja", "Satu entitas dapat berhubungan dengan banyak entitas lain", "Tidak ada relasi", "Relasi simetris"], answer: 1, explain: "One-to-Many berarti satu entitas memiliki banyak relasi ke entitas lain." },
+  { q: "Tabel mencapai 1NF jika…", options: ["Tidak ada multivalue", "Tidak ada transitive dependency", "Semua kolom numeric", "Tidak ada foreign key"], answer: 0, explain: "1NF mengharuskan nilai atomic (tidak multivalue)." },
+  { q: "SQL untuk menampilkan data adalah…", options: ["SHOW", "GET", "DISPLAY", "SELECT"], answer: 3, explain: "SELECT digunakan untuk mengambil data." },
+  { q: "Foreign key digunakan untuk…", options: ["Membuat index", "Menghubungkan tabel dan menjaga referensi", "Menghapus data otomatis", "Backup data"], answer: 1, explain: "Foreign key memastikan hubungan antar tabel tetap konsisten." },
+  { q: "Fungsi normalisasi adalah…", options: ["Menghapus seluruh tabel", "Mengurangi redundansi dan anomali", "Menambah ukuran database", "Mengganti DBMS"], answer: 1, explain: "Normalisasi mengurangi duplikasi dan menjaga integritas data." },
+  { q: "Primary key harus…", options: ["Boleh null", "Harus unik dan tidak null", "Bisa ganda", "Berisi angka saja"], answer: 1, explain: "Primary key wajib unik dan tidak boleh null." },
+  { q: "SQL untuk menghapus tabel adalah…", options: ["DELETE TABLE", "REMOVE TABLE", "DROP TABLE", "CLEAR TABLE"], answer: 2, explain: "DROP TABLE menghapus struktur tabel." },
+  { q: "ERD digunakan untuk…", options: ["Model jaringan", "Model relasi antar entitas", "Desain algoritma", "Bahasa pemrograman"], answer: 1, explain: "ERD memodelkan hubungan antar entitas." },
+  { q: "Index digunakan untuk…", options: ["Menambah jumlah data", "Mempercepat pencarian data", "Menghapus duplikasi", "Menghubungkan database"], answer: 1, explain: "Index meningkatkan kecepatan query SELECT." },
+  { q: "Kunci kandidat adalah…", options: ["Atribut yang bukan bagian tabel", "Atribut yang bisa menjadi primary key", "Atribut yang berisi angka", "Atribut opsional"], answer: 1, explain: "Candidate key adalah calon primary key." },
+  { q: "Join yang menampilkan semua data tabel kiri adalah…", options: ["INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL JOIN"], answer: 1, explain: "LEFT JOIN menampilkan seluruh data tabel kiri." },
+  { q: "DDL adalah…", options: ["Bahasa manipulasi data", "Bahasa mendefinisikan struktur database", "Bahasa program", "Bahasa enkripsi"], answer: 1, explain: "DDL mendefinisikan struktur seperti CREATE, ALTER." },
+  { q: "Contoh DML adalah…", options: ["CREATE", "ALTER", "INSERT", "DROP"], answer: 2, explain: "INSERT adalah DML (Data Manipulation Language)." },
+  { q: "Tabel mencapai 2NF jika…", options: ["Nilai atomic", "Tidak ada partial dependency", "Tidak ada transitive dependency", "Tidak ada foreign key"], answer: 1, explain: "2NF menghapus ketergantungan parsial." },
+  { q: "Tabel mencapai 3NF jika…", options: ["Tidak ada multivalue", "Tidak ada partial dependency", "Tidak ada transitive dependency", "Tidak ada primary key"], answer: 2, explain: "3NF menghapus ketergantungan transitif." },
+  { q: "Query untuk mengurutkan data adalah…", options: ["GROUP BY", "ORDER BY", "SORT", "ALIGN"], answer: 1, explain: "ORDER BY mengurutkan data." },
+  { q: "Aggregate function adalah…", options: ["MAX", "WHERE", "FROM", "JOIN"], answer: 0, explain: "MAX adalah fungsi agregasi." },
+  { q: "Fungsi COUNT digunakan untuk…", options: ["Menghitung kolom", "Menghitung baris", "Menghitung tabel", "Menghitung index"], answer: 1, explain: "COUNT menghitung jumlah baris." },
+  { q: "Perintah untuk membuat tabel adalah…", options: ["ADD TABLE", "MAKE TABLE", "CREATE TABLE", "NEW TABLE"], answer: 2, explain: "CREATE TABLE membuat tabel baru." },
+  { q: "Perintah untuk mengubah struktur tabel adalah…", options: ["ALTER TABLE", "UPDATE TABLE", "CHANGE TABLE", "EDIT TABLE"], answer: 0, explain: "ALTER TABLE mengubah struktur tabel." },
+  { q: "NOT NULL berarti…", options: ["Boleh kosong", "Tidak boleh kosong", "Harus angka", "Tidak boleh string"], answer: 1, explain: "NOT NULL melarang nilai kosong." },
+  { q: "Default value ditentukan dengan…", options: ["SET DEFAULT", "VALUE DEFAULT", "DEFAULT", "DECIDE DEFAULT"], answer: 2, explain: "DEFAULT menetapkan nilai awal kolom." },
+  { q: "Fungsi DISTINCT adalah…", options: ["Menghapus baris", "Menampilkan nilai unik", "Mengurutkan data", "Menghitung agregat"], answer: 1, explain: "DISTINCT menampilkan nilai unik." },
+  { q: "Kueri pencarian pola menggunakan…", options: ["LIKE", "MATCH", "FIND", "SEARCH"], answer: 0, explain: "LIKE digunakan dengan wildcard." },
+  { q: "Wildcard % berarti…", options: ["Satu karakter", "Kosong", "Banyak karakter", "Angka saja"], answer: 2, explain: "% mencocokkan banyak karakter." },
+  { q: "COMMIT digunakan untuk…", options: ["Menyimpan perubahan permanen", "Membatalkan transaksi", "Menghapus data", "Mengunci tabel"], answer: 0, explain: "COMMIT menyimpan transaksi ke database." },
+  { q: "ROLLBACK digunakan untuk…", options: ["Menyimpan data", "Membatalkan transaksi", "Menghapus tabel", "Menambah index"], answer: 1, explain: "ROLLBACK membatalkan transaksi yang belum commit." },
+  { q: "Constraint UNIQUE berarti…", options: ["Tidak boleh null", "Tidak boleh duplikat", "Harus primary key", "Harus angka"], answer: 1, explain: "UNIQUE melarang nilai duplikat." },
+  { q: "CHECK digunakan untuk…", options: ["Menambah tabel", "Validasi nilai kolom", "Backup data", "Mengurutkan tabel"], answer: 1, explain: "CHECK memastikan nilai kolom memenuhi syarat." },
+  { q: "INNER JOIN mengembalikan…", options: ["Semua data", "Data yang cocok pada kedua tabel", "Data tabel kiri saja", "Data tabel kanan saja"], answer: 1, explain: "INNER JOIN hanya menampilkan baris yang cocok." },
+  { q: "RIGHT JOIN mengembalikan…", options: ["Data tabel kiri", "Data tabel kanan", "Semua data", "Tidak ada"], answer: 1, explain: "RIGHT JOIN menampilkan seluruh baris tabel kanan." },
+  { q: "FULL JOIN mengembalikan…", options: ["Hanya data cocok", "Semua data dari kedua tabel", "Data kiri saja", "Data kanan saja"], answer: 1, explain: "FULL JOIN menggabungkan hasil LEFT dan RIGHT JOIN." },
+  { q: "Atribut pada ERD disebut…", options: ["Field", "Column", "Attribute", "Property"], answer: 2, explain: "Atribut mendeskripsikan elemen entitas." },
+  { q: "Cardinality menunjukkan…", options: ["Jumlah entitas", "Jenis atribut", "Jenis hubungan", "Jumlah hubungan"], answer: 3, explain: "Cardinality menentukan jumlah hubungan antar entitas." },
+  { q: "Superkey adalah…", options: ["Kunci minimal", "Kumpulan atribut yang mengidentifikasi unik", "Atribut opsional", "Kunci ganda"], answer: 1, explain: "Superkey dapat mengidentifikasi baris secara unik." },
+  { q: "Weak entity ditandai dengan…", options: ["Tidak punya primary key", "Tidak punya foreign key", "Tidak punya atribut", "Tidak punya tabel"], answer: 0, explain: "Weak entity bergantung pada entitas lain." },
+  { q: "Tujuan normalisasi adalah…", options: ["Menambah data", "Mengurangi redundansi", "Membuat query lebih lambat", "Menghapus tabel"], answer: 1, explain: "Normalisasi menjaga integritas dan efisiensi." },
+  { q: "Tipe data VARCHAR digunakan untuk…", options: ["Angka", "Teks variabel", "Tanggal", "Boolean"], answer: 1, explain: "VARCHAR menyimpan teks panjang variabel." }
+];
+
+    let currentPage = 0;
+    const questionsPerPage = 1;
+
+    function loadPage() {
+      const quizContainer = document.getElementById("quiz");
+      quizContainer.innerHTML = "";
+
+      const start = currentPage * questionsPerPage;
+      const end = start + questionsPerPage;
+      const pageQuestions = questions.slice(start, end);
+
+      pageQuestions.forEach((item, index) => {
+        const realIndex = start + index;
+        const div = document.createElement("div");
+        div.className = "question";
+
+        div.innerHTML = `
+          <p><strong>${realIndex + 1}. ${item.q}</strong></p>
+          ${item.options
+            .map(
+              (opt, i) => `
+              <label>
+                <input type="radio" name="q${realIndex}" value="${i}"> ${opt}
+              </label><br>`
+            )
+            .join("")}
+        `;
+
+        quizContainer.appendChild(div);
+      });
+
+      renderNavigation();
+    }
+
+    function renderNavigation() {
+      const nav = document.getElementById("navigation");
+      nav.innerHTML = "";
+
+      if (currentPage > 0) {
+        const prev = document.createElement("button");
+        prev.textContent = "Sebelumnya";
+        prev.onclick = () => {
+          currentPage--;
+          loadPage();
+        };
+        nav.appendChild(prev);
+      }
+
+      if ((currentPage + 1) * questionsPerPage < questions.length) {
+        const next = document.createElement("button");
+        next.textContent = "Berikutnya";
+        next.onclick = () => {
+          currentPage++;
+          loadPage();
+        };
+        nav.appendChild(next);
+      }
+    }
+
+    function submitQuiz() {
+      let score = 0;
+      let explanationText = "";
+
+      questions.forEach((item, index) => {
+        const selected = document.querySelector(`input[name='q${index}']:checked`);
+        const correct = item.answer;
+
+        if (selected) {
+          const userAnswer = parseInt(selected.value);
+          const isCorrect = userAnswer === correct;
+
+          if (isCorrect) score++;
+
+          explanationText += `
+            <p>
+              <strong>Soal ${index + 1} — ${isCorrect ? "Benar" : "Salah"}</strong><br>
+              Jawaban kamu: ${item.options[userAnswer] || "(Tidak menjawab)"}<br>
+              Jawaban benar: ${item.options[item.answer]}<br>
+              <em>${item.explain}</em>
+            </p>
+          `;
+        }
+      });
+
+      document.getElementById("result").innerHTML =
+        `Skor: ${score} dari ${questions.length}<br><br>${explanationText}`;
+    }
+
+    window.onload = loadPage;
+  </script>
+</body>
+</html>
